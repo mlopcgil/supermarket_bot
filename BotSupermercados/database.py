@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from contextlib import contextmanager
 import psycopg2
 from psycopg2.extras import RealDictCursor, execute_values
-from shopping import deduplicate_products
+from shopping import deduplicate_products, product_matches_query
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
@@ -289,7 +289,7 @@ def get_prices_for_query(items, stores, postal_code=None):
 
             # Todos los términos significativos de la búsqueda
             # deben aparecer en el producto.
-            if not query_tokens.issubset(product_tokens):
+            if not product_matches_query(query, product):
                 continue
 
             product["unit_price"] = (

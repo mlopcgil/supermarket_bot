@@ -32,20 +32,36 @@ def _tokens(text):
 
 def product_matches_query(query, product):
     """
-    Comprueba que el producto contiene todos los términos
-    relevantes de la búsqueda del usuario.
+    Comprueba que el producto buscado sea el producto principal,
+    y no simplemente un ingrediente de otro alimento.
     """
     query_tokens = _tokens(query)
 
-    product_text = " ".join([
-        str(product.get("name") or ""),
-        str(product.get("normalized_name") or ""),
-        str(product.get("brand") or ""),
-    ])
+    name = (
+        product.get("normalized_name")
+        or product.get("name")
+        or ""
+    )
 
-    product_tokens = _tokens(product_text)
+    product_tokens = _tokens(name)
 
-    return query_tokens.issubset(product_tokens)
+    if not query_tokens or not product_tokens:
+        return False
+
+    # El primer término identifica la categoría principal.
+    # Debe aparecer al principio del nombre del producto.
+    category = query_tokens[0]
+
+    if product_tokens[0] != category:
+        return False
+
+    # Todos los términos de la búsqueda deben aparecer
+    # en el nombre del producto.
+    if not query_tokens.issubset(set(product_tokens)):
+        return False
+
+    return True
+
 
 
 def filter_relevant_products(query, products):

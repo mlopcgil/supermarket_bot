@@ -32,7 +32,7 @@ def _tokens(text):
 
 def product_matches_query(query, product):
     """
-    Comprueba que el producto buscado sea el producto principal,
+    Comprueba que el producto buscado sea el producto principal
     y no simplemente un ingrediente de otro alimento.
     """
     query_tokens = _tokens(query)
@@ -48,15 +48,25 @@ def product_matches_query(query, product):
     if not query_tokens or not product_tokens:
         return False
 
-    # El primer término identifica la categoría principal.
-    # Debe aparecer al principio del nombre del producto.
-    category = query_tokens[0]
+    # El primer término de la búsqueda identifica la categoría.
+    # No podemos obtenerlo directamente de un set.
+    query_words = normalize(query).split()
 
+    if not query_words:
+        return False
+
+    category = _tokens(query_words[0])
+
+    if not category:
+        return False
+
+    category = next(iter(category))
+
+    # La categoría debe aparecer al principio del nombre.
     if product_tokens[0] != category:
         return False
 
-    # Todos los términos de la búsqueda deben aparecer
-    # en el nombre del producto.
+    # Todos los términos de la búsqueda deben aparecer.
     if not query_tokens.issubset(set(product_tokens)):
         return False
 
